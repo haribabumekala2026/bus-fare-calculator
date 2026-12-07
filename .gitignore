@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+db.sqlite3
+.env
+/fares/templates/fares/home_folder/
+/fares/templates/fares/old_home/
+/fares/templates/fares/requirements.txt
