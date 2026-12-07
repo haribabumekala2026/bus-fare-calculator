@@ -8,15 +8,23 @@
         body {
             font-family: Arial, sans-serif;
             background: #eff6ff;
+            margin: 0;
             padding: 24px;
         }
 
         main {
-            max-width: 420px;
+            max-width: 760px;
             margin: 40px auto;
             padding: 24px;
             background: white;
             border-radius: 12px;
+        }
+
+        .fare-layout {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: start;
+            gap: 24px;
         }
 
         form {
@@ -25,6 +33,7 @@
         }
 
         select, input, button {
+            min-width: 0;
             padding: 10px;
             font: inherit;
         }
@@ -36,41 +45,71 @@
             border-radius: 6px;
             cursor: pointer;
         }
+
+        .fare-bill {
+            padding: 16px;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+        }
+
+        .fare-bill h2 {
+            margin-top: 0;
+        }
+
+        @media (max-width: 640px) {
+            .fare-layout {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 <body>
     <main>
         <h1>Bus Fare Calculator</h1>
 
-        <form method="post">
-            {% csrf_token %}
+        <div class="fare-layout">
+            <form method="post">
+                {% csrf_token %}
 
-            <label for="route">Bus route</label>
-            <select id="route" name="route" required>
-                <option value="">Select a route</option>
-                {% for id, route in routes.items %}
-                    <option value="{{ id }}" data-fare="{{ route.fare }}"
-                        {% if id == selected_route %}selected{% endif %}>
-                        {{ route.name }} · ₹{{ route.fare }} per ticket
-                    </option>
-                {% endfor %}
-            </select>
+                <label for="route">Bus route</label>
+                <select id="route" name="route" required>
+                    <option value="">Select a route</option>
+                    {% for id, route in routes.items %}
+                        <option value="{{ id }}" data-fare="{{ route.fare }}"
+                            {% if id == selected_route %}selected{% endif %}>
+                            {{ route.name }} · ₹{{ route.fare }} per ticket
+                        </option>
+                    {% endfor %}
+                </select>
 
-            <label for="tickets">Number of tickets (1–10)</label>
-            <input id="tickets" name="tickets" type="number"
-                   min="1" max="10" value="{{ tickets }}" required>
+                <label for="tickets">Number of tickets (1–10)</label>
+                <input id="tickets" name="tickets" type="number"
+                       min="1" max="10" value="{{ tickets }}" required>
 
-            <p>Estimated fare: <output id="estimate" for="route tickets">—</output></p>
-            <button type="submit">Calculate Fare</button>
-        </form>
+                <p>
+                    Estimated fare:
+                    <output id="estimate" for="route tickets">—</output>
+                </p>
 
-        {% if error %}
-            <p role="alert">{{ error }}</p>
-        {% endif %}
+                <button type="submit">Calculate Fare</button>
 
-        {% if total is not None %}
-            <p><strong>Total fare: ₹{{ total }}</strong></p>
-        {% endif %}
+                {% if error %}
+                    <p role="alert">{{ error }}</p>
+                {% endif %}
+            </form>
+
+            {% if bill %}
+                <section class="fare-bill" aria-labelledby="bill-title">
+                    <h2 id="bill-title">Bus Fare Bill</h2>
+                    <p><strong>Route:</strong> {{ bill.route }}</p>
+                    <p><strong>Tickets:</strong> {{ bill.tickets }}</p>
+                    <p><strong>Fare per ticket:</strong> ₹{{ bill.fare }}</p>
+                    <hr>
+                    <p><strong>Total fare: ₹{{ bill.total }}</strong></p>
+                </section>
+            {% endif %}
+        </div>
     </main>
 
     <script>

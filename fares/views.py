@@ -11,6 +11,7 @@ def home(request):
     route_id = request.POST.get("route", "")
     tickets = request.POST.get("tickets", "1")
     total = None
+    bill = None
     error = ""
 
     if request.method == "POST":
@@ -23,6 +24,12 @@ def home(request):
 
         if route and 1 <= count <= 10:
             total = route["fare"] * count
+            bill = {
+                "route": route["name"],
+                "tickets": count,
+                "fare": route["fare"],
+                "total": total,
+            }
         else:
             error = "Select a route and enter a whole number from 1 to 10."
 
@@ -31,5 +38,6 @@ def home(request):
         "selected_route": route_id,
         "tickets": tickets,
         "total": total,
+        "bill": bill,
         "error": error,
     })
